@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.stackrivet</groupId>
+    <artifactId>stackrivet-bom</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>StackRivet :: BOM</name>
+    <description>Centralized dependency version management for StackRivet</description>
+
+    <properties>
+        <!-- StackRivet self -->
+        <stackrivet.version>0.1.0-SNAPSHOT</stackrivet.version>
+
+        <!-- Spring -->
+        <spring-boot.version>4.0.6</spring-boot.version>
+
+        <!-- JDBC driver: override the Spring Boot 4.0.6 BOM (42.7.10) to track upstream patch -->
+        <postgresql.version>42.7.11</postgresql.version>
+
+        <!-- ORM -->
+        <mybatis-plus.version>3.5.16</mybatis-plus.version>
+
+        <!-- OpenAPI -->
+        <springdoc.version>3.0.3</springdoc.version>
+
+        <!-- Object storage -->
+        <aws-sdk.version>2.45.1</aws-sdk.version>
+        <aliyun-oss.version>3.18.5</aliyun-oss.version>
+        <minio.version>9.0.1</minio.version>
+
+        <!-- Utilities -->
+        <jjwt.version>0.13.0</jjwt.version>
+        <freemarker.version>2.3.34</freemarker.version>
+
+        <!-- Excel / CSV -->
+        <easyexcel.version>4.0.3</easyexcel.version>
+
+        <!-- Architecture testing -->
+        <archunit.version>1.4.1</archunit.version>
+
+        <!-- Optional scheduler adapter (Apache-2.0). Verified on Maven Central 2026-06-02 via
+             maven-metadata.xml: 2.0.0 is latest and targets Spring Boot 4.0.3 / Spring 7.0.5 /
+             Jakarta 3.1 / JDK 21. Only stackrivet-scheduler-snailjob (opt-in) depends on it. -->
+        <snailjob.version>2.0.0</snailjob.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- PostgreSQL JDBC declared BEFORE the Spring Boot BOM import so this explicit
+                 version wins over the BOM-managed one (first dependencyManagement entry wins). -->
+            <dependency>
+                <groupId>org.postgresql</groupId>
+                <artifactId>postgresql</artifactId>
+                <version>${postgresql.version}</version>
+            </dependency>
+
+            <!-- Spring Boot BOM brings Spring Framework, Security, Jackson, Micrometer,
+                 Flyway, MySQL Connector/J, PostgreSQL JDBC, Testcontainers, etc. -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- StackRivet internal modules -->
+            <dependency>
+                <groupId>com.stackrivet</groupId>
+                <artifactId>stackrivet-common</artifactId>
+                <version>${stackrivet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.stackrivet</groupId>
+                <artifactId>stackrivet-security</artifactId>
+                <version>${stackrivet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.stackrivet</groupId>
+                <artifactId>stackrivet-system</artifactId>
+                <version>${stackrivet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.stackrivet</groupId>
+                <artifactId>stackrivet-audit</artifactId>
+                <version>${stackrivet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.stackrivet</groupId>
+                <artifactId>stackrivet-asset</artifactId>
+                <version>${stackrivet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.stackrivet</groupId>
+                <artifactId>stackrivet-generator</artifactId>
+                <version>${stackrivet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.stackrivet</groupId>
+                <artifactId>stackrivet-import-export</artifactId>
+                <version>${stackrivet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.stackrivet</groupId>
+                <artifactId>stackrivet-task</artifactId>
+                <version>${stackrivet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.stackrivet</groupId>
+                <artifactId>stackrivet-observability</artifactId>
+                <version>${stackrivet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.stackrivet</groupId>
+                <artifactId>stackrivet-plugin</artifactId>
+                <version>${stackrivet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.stackrivet</groupId>
+                <artifactId>stackrivet-cli</artifactId>
+                <version>${stackrivet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.stackrivet</groupId>
+                <artifactId>stackrivet-demo</artifactId>
+                <version>${stackrivet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.stackrivet</groupId>
+                <artifactId>stackrivet-scheduler-snailjob</artifactId>
+                <version>${stackrivet.version}</version>
+            </dependency>
+
+            <!-- MyBatis-Plus -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-jsqlparser</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <!-- OpenAPI -->
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
+
+            <!-- Object storage -->
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>s3</artifactId>
+                <version>${aws-sdk.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aliyun.oss</groupId>
+                <artifactId>aliyun-sdk-oss</artifactId>
+                <version>${aliyun-oss.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.minio</groupId>
+                <artifactId>minio</artifactId>
+                <version>${minio.version}</version>
+            </dependency>
+
+            <!-- JWT -->
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-api</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-impl</artifactId>
+                <version>${jjwt.version}</version>
+                <scope>runtime</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-jackson</artifactId>
+                <version>${jjwt.version}</version>
+                <scope>runtime</scope>
+            </dependency>
+
+            <!-- Template engine for code generator -->
+            <dependency>
+                <groupId>org.freemarker</groupId>
+                <artifactId>freemarker</artifactId>
+                <version>${freemarker.version}</version>
+            </dependency>
+
+            <!-- Excel / CSV import-export -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>easyexcel</artifactId>
+                <version>${easyexcel.version}</version>
+            </dependency>
+
+            <!-- Optional SnailJob scheduler adapter client. Pulled in ONLY by the opt-in
+                 stackrivet-scheduler-snailjob module (transitively brings cn.hutool:hutool-http,
+                 which is banned everywhere except that module). -->
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-client-starter</artifactId>
+                <version>${snailjob.version}</version>
+            </dependency>
+            <!-- The starter marks the concrete client cores as optional/provided, so consumers
+                 must add this explicitly to get AbstractJobExecutor / JobArgs / ExecuteResult. -->
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-client-job-core</artifactId>
+                <version>${snailjob.version}</version>
+            </dependency>
+
+            <!-- Architecture testing -->
+            <dependency>
+                <groupId>com.tngtech.archunit</groupId>
+                <artifactId>archunit-junit5</artifactId>
+                <version>${archunit.version}</version>
+                <scope>test</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+</project>

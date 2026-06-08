@@ -1,0 +1,26 @@
+# StackRivet CI profile · PostgreSQL 18.4 service container.
+#
+# Loaded by the .github/workflows/ci.yml `cross-db (postgres)` matrix entry.
+# DO NOT use this profile for production — same caveats as application-ci-mysql.yml.
+#
+# Owned by openspec/changes/ci-cross-db-test-run/.
+
+spring:
+  datasource:
+    # Default credentials match the GH Actions postgres service block
+    # (POSTGRES_PASSWORD=stackrivet, POSTGRES_DB=stackrivet, default user=postgres).
+    url: jdbc:postgresql://${STACKRIVET_DB_HOST:postgres}:${STACKRIVET_DB_PORT:5432}/${STACKRIVET_DB_NAME:stackrivet}
+    username: ${STACKRIVET_DB_USER:postgres}
+    password: ${STACKRIVET_DB_PASSWORD:stackrivet}
+    driver-class-name: org.postgresql.Driver
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+stackrivet:
+  db:
+    vendor: postgresql
+  asset:
+    storage-type: local

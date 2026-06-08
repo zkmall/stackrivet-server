@@ -1,0 +1,50 @@
+{
+  "$schema": "https://stackrivet.dev/schemas/module.manifest.v1.json",
+  "id": "stackrivet-asset",
+  "name": "Asset Service",
+  "description": "Asset metadata + StorageAdapter SPI + Local / S3 / Aliyun OSS adapters + signed-URL download + upload safety policy.",
+  "version": "0.1.0",
+  "spec": "openspec/specs/asset-service",
+  "aiRules": "docs/ai/frontend-design-system.md",
+  "permissions": [
+    {
+      "code": "asset:asset:list",
+      "name": "List + read asset metadata + signed-URL download",
+      "scope": "tenant",
+      "owner": "stackrivet-asset"
+    },
+    {
+      "code": "asset:asset:create",
+      "name": "Upload a new asset",
+      "scope": "tenant",
+      "owner": "stackrivet-asset"
+    },
+    {
+      "code": "asset:asset:delete",
+      "name": "Soft-delete an asset",
+      "scope": "tenant",
+      "owner": "stackrivet-asset"
+    }
+  ],
+  "migrations": [
+    "stackrivet-app/src/main/resources/db/migration/mysql/V20260601_007__asset.sql",
+    "stackrivet-app/src/main/resources/db/migration/postgresql/V20260601_007__asset.sql",
+    "stackrivet-app/src/main/resources/db/migration/mysql/V20260601_008__seed_asset_permissions.sql",
+    "stackrivet-app/src/main/resources/db/migration/postgresql/V20260601_008__seed_asset_permissions.sql"
+  ],
+  "publicApis": [
+    "POST /api/v1/assets/upload",
+    "GET  /api/v1/assets",
+    "GET  /api/v1/assets/{id}",
+    "GET  /api/v1/assets/{id}/download",
+    "DELETE /api/v1/assets/{id}"
+  ],
+  "spi": [
+    "com.stackrivet.asset.storage.StorageAdapter",
+    "com.stackrivet.asset.policy.AssetAccessPolicy"
+  ],
+  "dependsOn": [
+    "stackrivet-common",
+    "stackrivet-security"
+  ]
+}

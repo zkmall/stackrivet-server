@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.stackrivet</groupId>
+        <artifactId>stackrivet-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath>../stackrivet-parent</relativePath>
+    </parent>
+
+    <artifactId>stackrivet-asset</artifactId>
+    <packaging>jar</packaging>
+
+    <name>StackRivet :: Asset Service</name>
+    <description>Asset metadata, StorageAdapter (Local, S3-compatible, Aliyun OSS), signed URLs, multipart uploads, access policy.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.stackrivet</groupId>
+            <artifactId>stackrivet-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.stackrivet</groupId>
+            <artifactId>stackrivet-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.aliyun.oss</groupId>
+            <artifactId>aliyun-sdk-oss</artifactId>
+            <!-- aliyun-sdk-oss + aliyun-java-sdk-core transitively pull their own
+                 commons-logging. Exclude it so the single BOM-managed commons-logging
+                 1.3.x (brought by spring-core / Spring Framework 7, which dropped
+                 spring-jcl) is the only copy on the classpath. -->
+            <exclusions>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+    </dependencies>
+</project>

@@ -1,0 +1,66 @@
+# --- Java / Maven ---
+target/
+build/
+out/
+*.class
+*.jar
+dependency-reduced-pom.xml
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+.mvn/wrapper/maven-wrapper.jar
+.gradle/
+
+# --- IDE / Editor ---
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.code-workspace
+.fleet/
+nbproject/
+
+# --- OS ---
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Environment / Secrets ---
+.env
+.env.local
+.env.*.local
+*.local
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
+
+# --- StackRivet Runtime ---
+storage/local/
+storage/tmp/
+uploads/
+asset-data/
+generated-output/
+
+# --- Docker volumes ---
+.docker-data/
+postgres-data/
+mysql-data/
+minio-data/
+
+# --- AI assistant working memory (personal/internal; not part of the release) ---
+.claude/memory/
+
+# --- Release tarballs (git archive output) ---
+release/

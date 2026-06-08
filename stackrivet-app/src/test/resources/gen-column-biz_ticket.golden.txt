@@ -1,0 +1,15 @@
+0|id|String|string|id|true|false|input|false|false
+1|tenant_id|String|string|tenantId|false|false|input|false|false
+2|title|String|string|title|false|false|input|true|true
+3|description|String|string|description|false|true|textarea|true|true
+4|priority|Integer|number|priority|false|false|number|true|true
+5|amount|BigDecimal|string|amount|false|true|number|true|true
+6|urgent|Boolean|boolean|urgent|false|false|switch|true|true
+7|due_on|LocalDate|string|dueOn|false|true|date|true|true
+8|status|String|string|status|false|false|input|true|true
+9|created_at|LocalDateTime|string|createdAt|false|false|datetime|false|false
+10|updated_at|LocalDateTime|string|updatedAt|false|false|datetime|false|false
+11|created_by|String|string|createdBy|false|true|input|false|false
+12|updated_by|String|string|updatedBy|false|true|input|false|false
+13|deleted|Boolean|boolean|deleted|false|false|switch|false|false
+14|deleted_at|LocalDateTime|string|deletedAt|false|true|datetime|false|false

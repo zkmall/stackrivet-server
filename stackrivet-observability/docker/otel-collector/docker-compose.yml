@@ -1,0 +1,42 @@
+# StackRivet — local OpenTelemetry Collector + Prometheus example.
+#
+# Usage:
+#   cd stackrivet-observability/docker/otel-collector
+#   docker compose up -d
+#
+# Then start the server with the OTel profile active:
+#   STACKRIVET_PROFILE=dev,otel mvn -pl stackrivet-app spring-boot:run
+#
+# Verify:
+#   - Server-side: curl 127.0.0.1:9090/actuator/prometheus  (raw Micrometer)
+#   - Collector zPages: open http://localhost:55679/debug/servicez
+#   - Prometheus: open http://localhost:19090 → Targets → otel-collector UP
+#
+# This is a development-only scaffold; production should run the Collector
+# as a sidecar/daemonset with proper auth + persistent storage downstream.
+
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.110.0
+    container_name: stackrivet-otel-collector
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./collector-config.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP (matches application-otel.yml endpoint)
+      - "8888:8888"   # Collector self-metrics
+      - "8889:8889"   # Prometheus exporter for collected metrics
+      - "55679:55679" # zPages for debugging the pipeline
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.0.0
+    container_name: stackrivet-prometheus
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "19090:9090"
+    depends_on:
+      - otel-collector
+    restart: unless-stopped

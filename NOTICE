@@ -1,0 +1,35 @@
+StackRivet
+Copyright 2026 StackRivet contributors
+
+This product includes software developed by:
+
+  - The Spring Boot project (https://spring.io/projects/spring-boot)
+    Licensed under the Apache License 2.0.
+
+  - The Vue.js project (https://vuejs.org/)
+    Licensed under the MIT License.
+
+  - Element Plus (https://element-plus.org/)
+    Licensed under the MIT License. Theme overrides ship under StackRivet's
+    own license (Apache 2.0); upstream component code remains MIT.
+
+  - MyBatis-Plus (https://baomidou.com/)
+    Licensed under the Apache License 2.0.
+
+  - Flyway (https://flywaydb.org/)
+    Licensed under the Apache License 2.0.
+
+  - JetBrains Mono font (https://www.jetbrains.com/lp/mono/)
+    Licensed under the SIL Open Font License 1.1.
+
+  - Inter typeface (https://rsms.me/inter/)
+    Licensed under the SIL Open Font License 1.1.
+
+  - OpenSpec (https://github.com/Fission-AI/OpenSpec)
+    Licensed under the Apache License 2.0.
+
+  - Picocli (https://picocli.info/)
+    Licensed under the Apache License 2.0.
+
+Full third-party dependency listing is generated during release as part of the
+SBOM (CycloneDX). See `target/site/cyclonedx/` after `mvn package`.
