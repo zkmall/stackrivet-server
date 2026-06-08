@@ -1,0 +1,4 @@
+# Tracked for internal use, but excluded from the public `git archive` snapshot
+# (scripts/release-tarball.sh and the community mirror both use git archive).
+# The file stays in the repo so internal CI keeps working; archive drops it.
+/.gitlab-ci.yml export-ignore

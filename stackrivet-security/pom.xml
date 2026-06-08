@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.stackrivet</groupId>
+        <artifactId>stackrivet-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath>../stackrivet-parent</relativePath>
+    </parent>
+
+    <artifactId>stackrivet-security</artifactId>
+    <packaging>jar</packaging>
+
+    <name>StackRivet :: Security</name>
+    <description>Authentication, RBAC, data permission context, token management.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.stackrivet</groupId>
+            <artifactId>stackrivet-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <!-- Servlet API (Filter / HttpServletRequest); provided by the web container at runtime. -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- spring-web for org.springframework.web.filter.OncePerRequestFilter. -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+        </dependency>
+        <!-- spring-webmvc for the controller / service impl that live in this module. -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-webmvc</artifactId>
+        </dependency>
+        <!-- springdoc for @Tag / @Operation on AuthController. -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+        <!-- Spring Data Redis at compile time only — RedisRevokedTokenStore is wired
+             conditionally and only fires when the application module pulls the
+             redis starter (which it does via stackrivet-app). -->
+        <dependency>
+            <groupId>org.springframework.data</groupId>
+            <artifactId>spring-data-redis</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+        </dependency>
+    </dependencies>
+</project>

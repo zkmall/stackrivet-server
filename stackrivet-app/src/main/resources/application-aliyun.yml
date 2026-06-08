@@ -1,0 +1,61 @@
+# Aliyun-hosted profile.
+#
+# Use this profile when the application talks to Aliyun-managed services
+# (RDS for MySQL/PostgreSQL, Tair/Redis for cache, OSS for object storage).
+#
+# All credentials come from environment variables. NEVER hard-code secrets here.
+# Run:
+#   cd <repo root>
+#   cp .env.example .env
+#   vim .env                      # fill in real STACKRIVET_REDIS_HOST / PASSWORD etc.
+#   set -a; source .env; set +a   # export to current shell
+#   STACKRIVET_PROFILE=aliyun mvn -pl stackrivet-app spring-boot:run
+
+spring:
+  datasource:
+    # Default to Aliyun RDS MySQL pattern; flip STACKRIVET_DB_VENDOR=postgresql to switch.
+    # TLS: sslMode=VERIFY_CA verifies the RDS server certificate chain and is the
+    # default. The CA must be trusted by the JVM — import the Aliyun ApsaraDB CA into
+    # the truststore (cacerts or -Djavax.net.ssl.trustStore). allowPublicKeyRetrieval
+    # is intentionally OMITTED: once the certificate is verified, caching_sha2_password
+    # needs no out-of-band RSA key fetch. Override sslMode only via STACKRIVET_DB_SSL_MODE;
+    # a non-verifying value is refused on production-class profiles by
+    # DatabaseTlsSecurityValidator.
+    url: jdbc:mysql://${STACKRIVET_DB_HOST}:${STACKRIVET_DB_PORT:3306}/${STACKRIVET_DB_NAME}?serverTimezone=UTC&useUnicode=true&characterEncoding=utf8&sslMode=${STACKRIVET_DB_SSL_MODE:VERIFY_CA}
+    username: ${STACKRIVET_DB_USER}
+    password: ${STACKRIVET_DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  data:
+    redis:
+      # Aliyun Tair / Redis: e.g. r-xxxxxxxxxxxxxxxx.redis.rds-aliyun-<region>.rds.aliyuncs.com
+      host: ${STACKRIVET_REDIS_HOST}
+      port: ${STACKRIVET_REDIS_PORT:6379}
+      # Aliyun supports either {password-only} or {username:password} ACL.
+      # Leave username empty for legacy "AUTH password" mode.
+      username: ${STACKRIVET_REDIS_USERNAME:}
+      password: ${STACKRIVET_REDIS_PASSWORD}
+      database: ${STACKRIVET_REDIS_DATABASE:0}
+      timeout: 5s
+      ssl:
+        enabled: ${STACKRIVET_REDIS_SSL:false}
+      lettuce:
+        pool:
+          enabled: true
+          max-active: 32
+          max-idle: 16
+          min-idle: 4
+          max-wait: 3s
+
+stackrivet:
+  db:
+    vendor: ${STACKRIVET_DB_VENDOR:mysql}
+  asset:
+    storage-type: ${STACKRIVET_STORAGE_TYPE:aliyun_oss}
+
+# Tighten logging for production-like environments
+logging:
+  level:
+    root: INFO
+    org.springframework.security: WARN
+    org.flywaydb: INFO

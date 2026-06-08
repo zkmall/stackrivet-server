@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.stackrivet</groupId>
+    <artifactId>stackrivet-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>StackRivet :: Parent</name>
+    <description>Common build configuration for all StackRivet modules</description>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <maven.compiler.release>21</maven.compiler.release>
+
+        <!-- Spring Boot version (kept in sync with stackrivet-bom). -->
+        <spring-boot.version>4.0.6</spring-boot.version>
+
+        <!-- Plugin versions -->
+        <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.5.3</maven-surefire-plugin.version>
+        <maven-failsafe-plugin.version>3.5.3</maven-failsafe-plugin.version>
+        <maven-resources-plugin.version>3.3.1</maven-resources-plugin.version>
+        <maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
+        <maven-source-plugin.version>3.3.1</maven-source-plugin.version>
+        <maven-javadoc-plugin.version>3.11.4</maven-javadoc-plugin.version>
+        <maven-enforcer-plugin.version>3.4.1</maven-enforcer-plugin.version>
+
+        <!-- Required toolchain versions enforced by maven-enforcer-plugin. -->
+        <enforced.java.version>[21,26)</enforced.java.version>
+        <enforced.maven.version>[3.9.0,)</enforced.maven.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.stackrivet</groupId>
+                <artifactId>stackrivet-bom</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- Default test deps for every module -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
+                    <configuration>
+                        <release>${maven.compiler.release}</release>
+                        <parameters>true</parameters>
+                        <compilerArgs>
+                            <arg>-Xlint:all,-processing,-serial</arg>
+                        </compilerArgs>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${maven-surefire-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-failsafe-plugin</artifactId>
+                    <version>${maven-failsafe-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>${maven-resources-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>${maven-jar-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <version>${maven-source-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-enforcer-plugin</artifactId>
+                    <version>${maven-enforcer-plugin.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+            </plugin>
+            <!--
+              Integration tests (*IT) run on `verify`. Every IT is gated by
+              @EnabledIfSystemProperty("stackrivet.it.enabled"="true"), so the
+              default `mvn verify` skips them and stays fast; the cross-db CI
+              matrix opts in with -Dstackrivet.it.enabled=true
+              -Dstackrivet.it.profile=ci-{mysql,postgres}.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <!--
+                      Scan target/classes, not the project artifact. The
+                      spring-boot-maven-plugin repackages stackrivet-app.jar into
+                      a fat jar (classes under BOOT-INF/classes) during `package`,
+                      which runs before failsafe's `verify`; without this, every
+                      @SpringBootTest fails with "Unable to find a
+                      @SpringBootConfiguration" because the scan can't see
+                      StackRivetApplication inside the fat jar.
+                    -->
+                    <classesDirectory>${project.build.outputDirectory}</classesDirectory>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Build-time gates-->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>enforce-toolchain-and-deps</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>${enforced.java.version}</version>
+                                    <message>
+                                        StackRivet builds require JDK 21+. Set JAVA_HOME to a JDK 21 (or newer) installation.
+                                    </message>
+                                </requireJavaVersion>
+                                <requireMavenVersion>
+                                    <version>${enforced.maven.version}</version>
+                                    <message>Maven 3.9.0+ required (Spring Boot 4 reactor + plugin compatibility).</message>
+                                </requireMavenVersion>
+                                <bannedDependencies>
+                                    <excludes>
+                                        <!-- log4j 1.x is end-of-life and a recurring CVE source. -->
+                                        <exclude>log4j:log4j</exclude>
+                                        <!-- NOTE: commons-logging is no longer banned. Spring Framework 7
+                                             (Boot 4) drops spring-jcl and depends on Apache Commons Logging
+                                             1.3.x directly; that modern release routes to Log4j2/SLF4J the
+                                             same way spring-jcl did, so the old ban would break the build.
+                                             See spring-framework#32459. -->
+                                        <!-- Replaced by jakarta.servlet-api (Jakarta EE 9+). -->
+                                        <exclude>javax.servlet:javax.servlet-api</exclude>
+                                        <exclude>javax.servlet:servlet-api</exclude>
+                                        <!-- Replaced by jakarta.annotation-api (Jakarta EE 9+). -->
+                                        <exclude>javax.annotation:javax.annotation-api</exclude>
+                                        <!-- No Lombok. DTO/VO/Request/Response use Java records; mutable
+                                             entities use explicit accessors emitted by the code generator. -->
+                                        <exclude>org.projectlombok:lombok</exclude>
+                                        <!-- No Hutool-style kitchen-sink convenience libs. JDK 21 + Spring
+                                             util first, then narrow approved libs (commons-codec / -lang3 /
+                                             Caffeine / Guava). -->
+                                        <exclude>cn.hutool</exclude>
+                                    </excludes>
+                                    <message>
+                                        Banned dependency detected. StackRivet targets Spring Boot 4.x +
+                                        Jakarta EE 11 (old javax.* / log4j 1.x forbidden), bans Lombok
+                                        (DTO/VO are Java records — §4.8), and bans Hutool-style kitchen-sink
+                                        convenience libs (JDK + Spring util first — §3.2).
+                                    </message>
+                                </bannedDependencies>
+                                <requireReleaseDeps>
+                                    <message>SNAPSHOT dependencies are forbidden in non-snapshot builds.</message>
+                                    <onlyWhenRelease>true</onlyWhenRelease>
+                                </requireReleaseDeps>
+                            </rules>
+                            <fail>true</fail>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.stackrivet</groupId>
+        <artifactId>stackrivet-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath>../stackrivet-parent</relativePath>
+    </parent>
+
+    <artifactId>stackrivet-import-export</artifactId>
+    <packaging>jar</packaging>
+
+    <name>StackRivet :: Import / Export</name>
+    <description>Excel and CSV import/export with error reporting; runs through async tasks and stores result files via Asset Service.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.stackrivet</groupId>
+            <artifactId>stackrivet-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.stackrivet</groupId>
+            <artifactId>stackrivet-task</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.stackrivet</groupId>
+            <artifactId>stackrivet-asset</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>easyexcel</artifactId>
+        </dependency>
+    </dependencies>
+</project>

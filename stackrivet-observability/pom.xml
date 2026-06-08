@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.stackrivet</groupId>
+        <artifactId>stackrivet-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath>../stackrivet-parent</relativePath>
+    </parent>
+
+    <artifactId>stackrivet-observability</artifactId>
+    <packaging>jar</packaging>
+
+    <name>StackRivet :: Observability</name>
+    <description>Actuator, Micrometer, traceId correlation, optional OpenTelemetry profile.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.stackrivet</groupId>
+            <artifactId>stackrivet-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <!-- Servlet + spring-web for TraceIdFilter (OncePerRequestFilter / HttpServletRequest). -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+        </dependency>
+        <!-- Prometheus scrape endpoint at /actuator/prometheus. Always on:
+             gives ops a stable text-format scrape source even when the OTel
+             Collector is unavailable. -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <!-- Tracing bridge: when the `otel` profile is active and the
+             OTLP exporter is on the classpath, Spring Boot auto-configures
+             a real OTLP tracer. Default profile uses a no-op tracer. -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-tracing-bridge-otel</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- OTLP HTTP exporter for traces. Optional so dev profiles can boot
+             without the OTel libs on classpath; activate via the `otel`
+             profile to forward spans to a local Collector. -->
+        <dependency>
+            <groupId>io.opentelemetry</groupId>
+            <artifactId>opentelemetry-exporter-otlp</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

@@ -1,0 +1,27 @@
+# Local development profile.
+# Run `docker compose up -d mysql redis` first so the datasource + redis resolve.
+# Override any of these via environment variables (see ../.env.example).
+
+spring:
+  datasource:
+    url: jdbc:mysql://${STACKRIVET_DB_HOST:127.0.0.1}:${STACKRIVET_DB_PORT:3306}/${STACKRIVET_DB_NAME:stackrivet}?serverTimezone=UTC&useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${STACKRIVET_DB_USER:stackrivet}
+    password: ${STACKRIVET_DB_PASSWORD:stackrivet}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # Local docker redis defaults: 127.0.0.1:6379, no auth, no SSL.
+  # docker-compose.yml exposes a local redis on this port.
+  data:
+    redis:
+      host: ${STACKRIVET_REDIS_HOST:127.0.0.1}
+      port: ${STACKRIVET_REDIS_PORT:6379}
+      username: ${STACKRIVET_REDIS_USERNAME:}
+      password: ${STACKRIVET_REDIS_PASSWORD:}
+      ssl:
+        enabled: false
+
+stackrivet:
+  db:
+    vendor: mysql
+  asset:
+    storage-type: local

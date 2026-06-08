@@ -1,0 +1,155 @@
+# StackRivet application configuration.
+# Defaults are intentionally minimal; deploy-specific values go in application-<profile>.yml.
+
+spring:
+  application:
+    name: stackrivet
+  profiles:
+    active: ${STACKRIVET_PROFILE:dev}
+
+  # JDBC datasource is provided by application-<profile>.yml. Boot will not start
+  # without a datasource configured (Flyway and MyBatis-Plus both require one).
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: ${STACKRIVET_FLYWAY_BASELINE_ON_MIGRATE:false}
+    locations: classpath:db/migration/common,classpath:db/migration/${stackrivet.db.vendor:mysql}
+
+  # Redis. Optional dependency
+  # Set STACKRIVET_REDIS_ENABLED=false to short-circuit auto-configuration.
+  # Real values come from environment variables (see .env.example); never commit secrets.
+  data:
+    redis:
+      host: ${STACKRIVET_REDIS_HOST:127.0.0.1}
+      port: ${STACKRIVET_REDIS_PORT:6379}
+      username: ${STACKRIVET_REDIS_USERNAME:}
+      password: ${STACKRIVET_REDIS_PASSWORD:}
+      database: ${STACKRIVET_REDIS_DATABASE:0}
+      timeout: ${STACKRIVET_REDIS_TIMEOUT:5s}
+      ssl:
+        enabled: ${STACKRIVET_REDIS_SSL:false}
+      lettuce:
+        pool:
+          enabled: true
+          max-active: ${STACKRIVET_REDIS_POOL_MAX_ACTIVE:16}
+          max-idle:   ${STACKRIVET_REDIS_POOL_MAX_IDLE:8}
+          min-idle:   ${STACKRIVET_REDIS_POOL_MIN_IDLE:2}
+          max-wait:   ${STACKRIVET_REDIS_POOL_MAX_WAIT:2s}
+
+  autoconfigure:
+    # Allow opt-out of Redis without removing the starter dependency.
+    exclude: ${STACKRIVET_AUTOCONFIGURE_EXCLUDE:}
+
+  threads:
+    virtual:
+      enabled: true   # JDK 21 virtual threads for server I/O
+
+  # Multipart limits for the small-file transit upload path (POST /api/v1/assets/upload).
+  # MUST stay aligned with stackrivet.asset.max-file-size (100 MB, below): the servlet layer
+  # rejects oversize requests BEFORE they reach UploadPolicy, so leaving these at Spring's
+  # defaults (1 MB file / 10 MB request) silently caps transit uploads far below the
+  # documented limit and surfaces as a generic 500 (MaxUploadSizeExceededException). Large
+  # files use presigned direct / multipart upload (S3 / OSS) and never hit these limits.
+  servlet:
+    multipart:
+      max-file-size: ${STACKRIVET_MULTIPART_MAX_FILE_SIZE:104857600}        # 100 MB · align with stackrivet.asset.max-file-size
+      max-request-size: ${STACKRIVET_MULTIPART_MAX_REQUEST_SIZE:110100480}  # ~105 MB · file + form-field headroom
+
+server:
+  port: ${STACKRIVET_PORT:8080}
+  servlet:
+    context-path: /
+  forward-headers-strategy: framework
+  shutdown: graceful
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/plain,application/javascript,text/css
+
+management:
+  server:
+    # Actuator runs on its OWN port, separate from the main application port
+    # (server.port). It carries health/info/prometheus and is isolated by network
+    # binding, not authentication (see DefaultSecurityConfig.managementSecurityFilterChain).
+    port: ${STACKRIVET_MANAGEMENT_PORT:9090}
+    # Bind to loopback by default so the anonymous actuator surface is unreachable
+    # off-host out of the box. A remote Prometheus scraper, or a k8s HTTP liveness
+    # probe that hits the pod IP, must set STACKRIVET_MANAGEMENT_ADDRESS=0.0.0.0
+    # AND firewall the port (k8s NetworkPolicy) — exposure is then an explicit choice.
+    address: ${STACKRIVET_MANAGEMENT_ADDRESS:127.0.0.1}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when_authorized
+  info:
+    # /actuator/info is reachable without auth on the management port (that chain
+    # permits all; it is isolated by network binding, not by PUBLIC_PATHS), so env
+    # exposure is disabled (Spring's secure default) to avoid leaking resolved config
+    # properties; git is limited to simple (branch + short id + time), not committer
+    # name/email/message.
+    env:
+      enabled: false
+    git:
+      mode: simple
+  # `exposure.include` above only makes the endpoint *visible*. The Prometheus
+  # scrape registry is gated separately by @ConditionalOnEnabledMetricsExport,
+  # whose default resolves to off in this assembly — so without this flag
+  # /actuator/prometheus 404s despite being listed above and reachable on the
+  # management port. Enable it explicitly so the scrape endpoint serves
+  # Micrometer metrics in every profile (not only `otel`).
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${STACKRIVET_OPENAPI_UI:true}
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: INFO
+    com.stackrivet: INFO
+    org.springframework.security: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{traceId:-}] %-5level %logger{36} - %msg%n"
+
+mybatis-plus:
+  global-config:
+    db-config:
+      # Cross-dialect @TableLogic soft-delete values. `false`/`true` work on BOTH
+      # MySQL `deleted TINYINT(1)` (MySQL maps FALSE/TRUE to 0/1) AND PostgreSQL
+      # `deleted BOOLEAN`. The MP default integer `0`/`1` raises
+      # "operator does not exist: boolean = integer" on PostgreSQL (cross-DB break).
+      logic-delete-value: true
+      logic-not-delete-value: false
+
+stackrivet:
+  db:
+    vendor: ${STACKRIVET_DB_VENDOR:mysql}   # mysql | postgresql
+  asset:
+    storage-type: ${STACKRIVET_STORAGE_TYPE:local}   # local | s3 | aliyun_oss
+    max-file-size: 104857600                          # 100 MB
+    signed-url-ttl: 300                                # seconds
+    # Bucket an upload lands in when the request omits the `bucket` field. Auto-added to the
+    # allow-list (so setting just this is enough). Local: a directory; object stores: a real
+    # existing bucket — else the first upload fails. Same fallback chain as the creds below:
+    default-bucket: "${STACKRIVET_ASSET_DEFAULT_BUCKET:${STACKRIVET_S3_BUCKET:${STACKRIVET_ALIYUN_OSS_BUCKET:default}}}"
+    # One shared block feeds whichever object-store backend storage-type selects
+    # (only one runs at a time). Variable names match .env.example exactly:
+    #   storage-type=s3         → STACKRIVET_S3_*         (AWS S3 / MinIO)
+    #   storage-type=aliyun_oss → STACKRIVET_ALIYUN_OSS_* (native OSS)
+    # Empty until credentials arrive; storage-type stays 'local' meanwhile.
+    s3:
+      endpoint: "${STACKRIVET_S3_ENDPOINT:${STACKRIVET_ALIYUN_OSS_ENDPOINT:}}"          # MinIO / OSS endpoint; empty = AWS default
+      region: ${STACKRIVET_S3_REGION:us-east-1}                                          # s3 only (OSS ignores)
+      access-key-id: "${STACKRIVET_S3_ACCESS_KEY:${STACKRIVET_ALIYUN_OSS_ACCESS_KEY:}}"
+      secret-access-key: "${STACKRIVET_S3_SECRET_KEY:${STACKRIVET_ALIYUN_OSS_SECRET_KEY:}}"
+      path-style-access: ${STACKRIVET_S3_PATH_STYLE:true}

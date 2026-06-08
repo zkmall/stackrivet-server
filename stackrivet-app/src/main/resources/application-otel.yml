@@ -1,0 +1,40 @@
+# StackRivet — observability profile.
+#
+# Activate alongside an existing data profile (e.g. dev, aliyun):
+#   STACKRIVET_PROFILE=dev,otel
+# or via command line:
+#   java -jar stackrivet-app.jar --spring.profiles.active=dev,otel
+#
+# This profile assumes a local OpenTelemetry Collector is reachable at
+# http://localhost:4318 (the default OTLP HTTP port). A docker-compose
+# scaffold is at stackrivet-observability/docker/otel-collector/.
+#
+# When the `otel` profile is NOT active:
+#   - /actuator/prometheus still serves Micrometer metrics in Prometheus
+#     text format (so scrapers can pull regardless).
+#   - Tracing uses the Boot default (no-op exporter); spans are sampled
+#     to MDC for log correlation only.
+
+management:
+  tracing:
+    enabled: true
+    # Sampling 100% in dev. Production should override to 0.01-0.1
+    # via STACKRIVET_OTEL_SAMPLING in the deployment env.
+    sampling:
+      probability: ${STACKRIVET_OTEL_SAMPLING:1.0}
+  otlp:
+    tracing:
+      endpoint: ${STACKRIVET_OTEL_ENDPOINT:http://localhost:4318/v1/traces}
+      transport: http
+    metrics:
+      export:
+        # Toggle this off in environments that only collect via Prometheus
+        # scrape (saves bandwidth).
+        enabled: ${STACKRIVET_OTEL_METRICS:true}
+        url: ${STACKRIVET_OTEL_METRICS_ENDPOINT:http://localhost:4318/v1/metrics}
+        step: 30s
+
+# Identify spans with a stable service name for the Collector pipeline.
+spring:
+  application:
+    name: stackrivet

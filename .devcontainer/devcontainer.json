@@ -1,0 +1,59 @@
+{
+  "name": "StackRivet Dev",
+  "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/git:1": {}
+  },
+  "remoteEnv": {
+    "JAVA_HOME": "/usr/lib/jvm/java-21-openjdk-amd64",
+    "STACKRIVET_PROFILE": "dev"
+  },
+  "forwardPorts": [
+    8080,
+    5173,
+    3306,
+    5432,
+    9000,
+    9001,
+    6379
+  ],
+  "portsAttributes": {
+    "8080": { "label": "Spring Boot app" },
+    "5173": { "label": "Vite dev server" },
+    "9001": { "label": "MinIO console" }
+  },
+  "postCreateCommand": "corepack enable && corepack prepare pnpm@10 --activate && pnpm -C web install --frozen-lockfile || pnpm -C web install",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-boot-dev-pack",
+        "Vue.volar",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-azuretools.vscode-docker",
+        "redhat.vscode-yaml",
+        "anthropic.claude-code"
+      ],
+      "settings": {
+        "java.configuration.runtimes": [
+          {
+            "name": "JavaSE-21",
+            "path": "/usr/lib/jvm/java-21-openjdk-amd64",
+            "default": true
+          }
+        ],
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+          "source.fixAll.eslint": "explicit"
+        }
+      }
+    }
+  }
+}

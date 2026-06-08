@@ -1,0 +1,15 @@
+# Local development profile for PostgreSQL.
+# Run docker-compose up -d postgres first.
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${STACKRIVET_DB_HOST:127.0.0.1}:${STACKRIVET_DB_PORT:5432}/${STACKRIVET_DB_NAME:stackrivet}
+    username: ${STACKRIVET_DB_USER:stackrivet}
+    password: ${STACKRIVET_DB_PASSWORD:stackrivet}
+    driver-class-name: org.postgresql.Driver
+
+stackrivet:
+  db:
+    vendor: postgresql
+  asset:
+    storage-type: local

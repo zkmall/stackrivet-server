@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.stackrivet</groupId>
+        <artifactId>stackrivet-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath>../stackrivet-parent</relativePath>
+    </parent>
+
+    <artifactId>stackrivet-system</artifactId>
+    <packaging>jar</packaging>
+
+    <name>StackRivet :: System Management</name>
+    <description>User, department, post, role, menu, dictionary, parameter management.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.stackrivet</groupId>
+            <artifactId>stackrivet-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.stackrivet</groupId>
+            <artifactId>stackrivet-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+        </dependency>
+        <!-- JSqlParser carries PaginationInnerInterceptor + other inner plugins. -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+    </dependencies>
+</project>

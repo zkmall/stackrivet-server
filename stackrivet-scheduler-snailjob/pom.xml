@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.stackrivet</groupId>
+        <artifactId>stackrivet-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath>../stackrivet-parent</relativePath>
+    </parent>
+
+    <artifactId>stackrivet-scheduler-snailjob</artifactId>
+    <packaging>jar</packaging>
+
+    <name>StackRivet :: Scheduler Adapter (SnailJob)</name>
+    <description>
+        Optional SnailJob 2.0 scheduler adapter (ADR-0006 M2). NOT part of the default runtime:
+        stackrivet-app does not depend on it. Opt in by adding this module to a deployment and
+        setting stackrivet.scheduler.snailjob.enabled=true. Bridges SnailJob job callbacks to the
+        framework-neutral ScheduledJobRegistry without leaking SnailJob types into business modules.
+    </description>
+
+    <dependencies>
+        <!-- Framework-neutral scheduler SPI: ScheduledJobRegistry / SchedulerAdapter /
+             ScheduledJobContext / ScheduledJobResult / SchedulerCapability. -->
+        <dependency>
+            <groupId>com.stackrivet</groupId>
+            <artifactId>stackrivet-task</artifactId>
+        </dependency>
+
+        <!-- SnailJob job client: AbstractJobExecutor / JobArgs / @JobExecutor / ExecuteResult.
+             Transitively pulls cn.hutool:hutool-http (via snail-job-client-common →
+             snail-job-common-core, compile/non-optional). The parent enforcer's cn.hutool ban is
+             overridden BELOW for this opt-in module ONLY, so Hutool is confined here and never
+             reaches the default StackRivet distribution (ADR-0006 "版本边界"). -->
+        <dependency>
+            <groupId>com.aizuda</groupId>
+            <artifactId>snail-job-client-job-core</artifactId>
+        </dependency>
+        <!-- SnailJob client auto-configuration (server connection + executor registration). The
+             starter marks the cores optional/provided, hence the explicit job-core above. -->
+        <dependency>
+            <groupId>com.aizuda</groupId>
+            <artifactId>snail-job-client-starter</artifactId>
+        </dependency>
+
+        <!-- JDBC driver for the M3 read-only summary datasource (test scope only). At runtime the
+             deployment that enables the summary provides a driver for its SnailJob DB. -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Embedded DB for the summary-datasource coexistence regression test. -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+              Scoped exception to the no-Hutool-kitchen-sink-libs rule.
+              We restate the parent's full ruleset MINUS the cn.hutool exclude and replace the
+              inherited execution config wholesale (combine.self="override") so cn.hutool is the
+              only relaxation; Lombok / log4j 1.x / javax.* stay banned. SnailJob 2.0 hard-requires
+              hutool-http, and this adapter is the only place it is allowed — it is never a
+              dependency of stackrivet-app, so the default runtime dependency tree stays clean.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>enforce-toolchain-and-deps</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration combine.self="override">
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>${enforced.java.version}</version>
+                                </requireJavaVersion>
+                                <requireMavenVersion>
+                                    <version>${enforced.maven.version}</version>
+                                </requireMavenVersion>
+                                <bannedDependencies>
+                                    <excludes>
+                                        <exclude>log4j:log4j</exclude>
+                                        <exclude>javax.servlet:javax.servlet-api</exclude>
+                                        <exclude>javax.servlet:servlet-api</exclude>
+                                        <exclude>javax.annotation:javax.annotation-api</exclude>
+                                        <exclude>org.projectlombok:lombok</exclude>
+                                        <!-- cn.hutool intentionally NOT banned in this opt-in
+                                             SnailJob adapter only — see comment above + ADR-0006. -->
+                                    </excludes>
+                                    <message>
+                                        Banned dependency detected. This SnailJob adapter relaxes ONLY the
+                                        cn.hutool ban (SnailJob 2.0 hard-requires hutool-http); Lombok,
+                                        log4j 1.x and javax.* stay forbidden.
+                                    </message>
+                                </bannedDependencies>
+                                <requireReleaseDeps>
+                                    <message>SNAPSHOT dependencies are forbidden in non-snapshot builds.</message>
+                                    <onlyWhenRelease>true</onlyWhenRelease>
+                                </requireReleaseDeps>
+                            </rules>
+                            <fail>true</fail>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
