@@ -41,7 +41,7 @@
         <easyexcel.version>4.0.3</easyexcel.version>
 
         <!-- Architecture testing -->
-        <archunit.version>1.4.1</archunit.version>
+        <archunit.version>1.4.2</archunit.version>
 
         <!-- Optional scheduler adapter (Apache-2.0). Verified on Maven Central 2026-06-02 via
              maven-metadata.xml: 2.0.0 is latest and targets Spring Boot 4.0.3 / Spring 7.0.5 /
