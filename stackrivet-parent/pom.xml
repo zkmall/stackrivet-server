@@ -18,7 +18,7 @@
         <maven.compiler.release>21</maven.compiler.release>
 
         <!-- Spring Boot version (kept in sync with stackrivet-bom). -->
-        <spring-boot.version>4.0.6</spring-boot.version>
+        <spring-boot.version>4.1.0</spring-boot.version>
 
         <!-- Plugin versions -->
         <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
